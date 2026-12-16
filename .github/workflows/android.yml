@@ -18,14 +18,15 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      # GitHub-hosted Ubuntu runners already include Android command-line tools.
-      # Avoid setup-android's legacy "tools" package installation.
-      - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses
+      # v4 avoids the legacy "tools" package requested by older v3 defaults.
+      # It installs command-line tools, accepts licenses and adds sdkmanager to PATH.
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
 
-      - name: Install Android SDK packages
-        run: |
-          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - name: Install required Android SDK packages
+        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
 
       - name: Set up Gradle 8.13
         uses: gradle/actions/setup-gradle@v4
