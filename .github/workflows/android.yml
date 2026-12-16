@@ -5,6 +5,10 @@ on:
   push:
     branches: [ "main", "master" ]
 
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,8 +22,6 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      # v4 avoids the legacy "tools" package requested by older v3 defaults.
-      # It installs command-line tools, accepts licenses and adds sdkmanager to PATH.
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
@@ -32,9 +34,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.13"
+          cache-disabled: false
 
       - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon --refresh-dependencies assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
